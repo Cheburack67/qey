@@ -1,0 +1,34 @@
+.search_form {
+    text-align: center;
+    font-size: 82pt;
+    margin-top: 175px; 
+}
+
+
+.search_row {
+    display: flex;
+    justify-content: center;  
+    align-items: center;      
+    gap: 15px;                
+    margin-top: 20px;
+}
+
+input {
+    width: 1000px;
+    height: 75px;
+    font-size: 24pt;
+    box-sizing: border-box;   
+}
+
+.search_btn {
+    height: 75px;             
+    cursor: pointer;          
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.search_btn img {
+    height: 80%;              
+    object-fit: contain;
+}
