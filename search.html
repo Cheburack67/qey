@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qey OSINT Platform — {{ query }}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.7;
+            color: #111;
+            max-width: 750px;
+            margin: 60px auto;
+            padding: 0 25px;
+            background-color: #fff;
+        }
+        
+        /* Стили отчета, сохраняющие форматирование ИИ */
+        #report-body {
+            white-space: pre-wrap; 
+        }
+
+        h1, h2 {
+            margin-top: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        /* ЭКРАН ЗАГРУЗКИ: Стили для крутилки (спиннера) */
+        #loading-screen {
+            text-align: center;
+            padding: 80px 0;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border-left-color: #111; /* Цвет крутилки под стиль минимализма */
+            animation: spin 1s linear infinite;
+            margin: 25px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Изначально прячем экран с готовым отчетом */
+        #report-screen {
+            display: none;
+        }
+
+        .error-message {
+            color: #ff3b30;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">
+        <div class="spinner"></div>
+        <h2>Идет сбор данных Qey OSINT...</h2>
+        <p>Анализируем цель: <strong>{{ query }}</strong></p>
+        <p style="color: #666; font-size: 11pt;">Пожалуйста, подождите. Нейросеть генерирует аналитический отчет.</p>
+    </div>
+
+    <div id="report-screen">
+        <h2>Аналитический OSINT-отчет</h2>
+        <p style="color: #666; margin-top: -15px; font-size: 11pt;">Объект исследования: <strong>{{ query }}</strong></p>
+        <div id="report-body"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Берем запрос, который FastAPI встроил в страницу, и кодируем его для ссылки
+            const query = encodeURIComponent("{{ query }}");
+            
+            const loadingScreen = document.getElementById('loading-screen');
+            const reportScreen = document.getElementById('report-screen');
+            const reportBody = document.getElementById('report-body');
+
+            try {
+                // ЖЕСТКИЙ АДРЕС ТВОЕГО БЭКЕНДА (поскольку фронтенд на других ПК)
+                const response = await fetch(`http://192.168.0.102/api/get_intelligence?query=${query}`);
+                
+                if (!response.ok) {
+                    throw new Error("Ошибка сервера бэкенда или неверная конфигурация ИИ ключей.");
+                }
+
+                const data = await response.json();
+
+                if (data.status === "success") {
+                    // Вставляем сгенерированный ИИ HTML-код отчета
+                    reportBody.innerHTML = data.html_content;
+                    
+                    // Переключаем экраны: прячем загрузку, показываем отчет
+                    loadingScreen.style.display = 'none';
+                    reportScreen.style.display = 'block';
+                } else {
+                    throw new Error(data.message || "Неизвестная ошибка при парсинге данных.");
+                }
+            } catch (error) {
+                // Если бэкенд на твоем ПК выключен, нет интернета или ошибка в ИИ
+                loadingScreen.innerHTML = `
+                    <h3 class="error-message">Ошибка соединения с сервером Qey OSINT</h3>
+                    <p style="color: #333;">${error.message}</p>
+                    <p style="color: #666; font-size: 10pt;">Убедитесь, что бэкенд запущен на главном компьютере (IP: 192.168.0.102).</p>
+                `;
+            }
+        });
+    </script>
+
+</body>
+</html>
